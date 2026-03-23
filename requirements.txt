@@ -1,0 +1,4 @@
+# Declare any required Python libraries for your DAGs here
+# Example:
+# pandas==2.1.0
+# requests==2.31.0

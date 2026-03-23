@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  airflow-standalone:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ./config:/opt/airflow/config
+    env_file:
+      - .env
+    environment:
+      # Disable loading example DAGs for production/clean environments
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
