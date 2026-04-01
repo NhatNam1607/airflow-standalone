@@ -1,0 +1,14 @@
+[project]
+name = "airflow-standalone"
+version = "0.1.0"
+description = "Apache Airflow Standalone with uv"
+requires-python = ">=3.10"
+dependencies = [
+  "apache-airflow==3.1.8",
+]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.9.0",
+  "mypy>=1.14.1",
+]

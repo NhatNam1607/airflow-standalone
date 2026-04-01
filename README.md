@@ -42,18 +42,102 @@ Currently, `airflow standalone` relies on **SQLite** as the default database. Wh
 5. Deploy! Zeabur will automatically detect the `Dockerfile`, build the image, and boot the application exposing port `8080` (configured via `zeabur.json`).
 
 ### Retrieving the Admin Password
-When running `airflow standalone`, Airflow 3 automatically generates a secure, random password for the `admin` user to ensure security out-of-the-box. 
 
-You can retrieve it by looking into the console logs (either on Zeabur Dashboard or your local Terminal). Look for an output line resembling the following:
-> `Simple auth manager | Password for user 'admin': <password>`
+When running `airflow standalone`, Airflow 3 automatically generates a secure, random password for the `admin` user to ensure security out-of-the-box.
 
-Copy that password to log in at `http://localhost:8080`.
+#### Method 1: Check Container Logs (Recommended)
+
+View the logs from the running container:
+```bash
+docker-compose logs airflow-standalone
+```
+
+Look for a line similar to:
+```
+airflow-standalone  | Simple auth manager | Password for user 'admin': <your-password>
+```
+
+Copy that password and log in at `http://localhost:8080`.
+
+You can also follow logs in real-time:
+```bash
+docker-compose logs -f airflow-standalone
+```
+
+#### Method 2: Access the Web UI Directly
+
+When you first access `http://localhost:8080`, the login page may display the password in a notification banner (if Airflow is configured to show it).
+
+#### Method 3: Check Specific Log Files
+
+If you need to retrieve the password later, check the scheduler logs:
+```bash
+# Inside container
+docker-compose exec airflow-standalone cat /opt/airflow/logs/scheduler/latest/airflow-scheduler.log | grep "Password for user"
+
+# Or from host (if you mount logs volume)
+cat ./logs/scheduler/latest/airflow-scheduler.log 2>/dev/null | grep "Password for user" || echo "Log file not found"
+```
+
+**Note**: The password is only generated on first initialization. If you reset the database (by deleting volumes), a new password will be generated.
+
+#### Resetting Password
+
+If you've lost the password, you can reset it by recreating the database:
+```bash
+# Stop and remove containers and volumes
+docker-compose down -v
+
+# Start fresh - new password will be generated
+docker-compose up --build
+```
 
 ---
 
 ## 💻 Running Locally
+
+### Option 1: Using Docker Compose (Recommended for Testing)
 To test if everything is working stably before pushing to Zeabur, use Docker Compose:
 ```bash
 docker-compose up --build
 ```
 Then navigate to: [http://localhost:8080](http://localhost:8080) with the `admin` account (check the terminal logs for the password).
+
+### Option 2: Using uv (Local Development Only)
+We use `uv` as the Python package manager for local development. Docker and production environments still use `requirements.txt`.
+
+#### Prerequisites
+- Install `uv` on your machine: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- Ensure you have Python 3.9+ installed
+
+#### Setup & Run
+1. Create virtual environment and install dependencies:
+   ```bash
+   uv sync          # Install only production deps
+   uv sync --extra dev  # Install with dev dependencies (ruff, mypy)
+   ```
+
+2. Or use Make commands:
+   ```bash
+   make install      # Install production dependencies
+   make install-dev  # Install with development dependencies
+   ```
+
+3. Generate `requirements.txt` for Docker (if you update dependencies in `pyproject.toml`):
+   ```bash
+   make sync-requirements
+   ```
+
+**Important**: The `requirements.txt` file is automatically generated from `pyproject.toml` and is used by Docker. Always run `make sync-requirements` after modifying dependencies to keep Docker in sync.
+
+#### Available Make Commands
+- `make install` - Install project dependencies
+- `make install-dev` - Install with dev dependencies (linting, typing)
+- `make sync-requirements` - Generate requirements.txt for Docker
+- `make clean` - Clean cache and build artifacts
+- `make help` - Show all available commands
+
+#### Notes
+- Docker builds always use `requirements.txt` (not `pyproject.toml`)
+- The `.uv/` folder is git-ignored (virtual environment managed by uv)
+- For production/deployment, the Docker image remains unchanged from the original workflow
