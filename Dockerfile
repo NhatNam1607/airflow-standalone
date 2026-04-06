@@ -14,12 +14,15 @@ USER airflow
 
 COPY requirements.txt /requirements.txt
 # Install additional Python dependencies (if any)
-RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /requirements.txt
+RUN pip install --no-cache-dir -r /requirements.txt
 
 # Copy required directories into the container
 COPY --chown=airflow:root dags/ /opt/airflow/dags/
 COPY --chown=airflow:root plugins/ /opt/airflow/plugins/
 COPY --chown=airflow:root config/ /opt/airflow/config/
+COPY --chown=airflow:root include/ /opt/airflow/include/
+
+ENV PYTHONPATH="/opt/airflow"
 
 # Default command to run Airflow in standalone mode
 CMD ["standalone"]

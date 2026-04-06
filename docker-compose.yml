@@ -10,8 +10,10 @@ services:
       - ./logs:/opt/airflow/logs
       - ./plugins:/opt/airflow/plugins
       - ./config:/opt/airflow/config
+      - ./include:/opt/airflow/include
     env_file:
       - .env
     environment:
       # Disable loading example DAGs for production/clean environments
       - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - PYTHONPATH=/opt/airflow
