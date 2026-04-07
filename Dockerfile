@@ -12,9 +12,9 @@ RUN apt-get update \
 # Switch back to the airflow user to install Python packages
 USER airflow
 
+# Copy and install custom Python dependencies only (if any)
 COPY requirements.txt /requirements.txt
-# Install additional Python dependencies (if any)
-RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /requirements.txt
+RUN if [ -s /requirements.txt ]; then pip install --no-cache-dir -r /requirements.txt; fi
 
 # Copy required directories into the container
 COPY --chown=airflow:root dags/ /opt/airflow/dags/

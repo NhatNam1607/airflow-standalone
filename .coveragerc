@@ -1,0 +1,28 @@
+[run]
+source =
+    dags
+    plugins
+omit =
+    */tests/*
+    */__pycache__/*
+    */.*
+branch = True
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    pass
+    raise ImportError
+show_missing = True
+skip_covered = False
+
+[html]
+directory = htmlcov
+
+[xml]
+output = coverage.xml
